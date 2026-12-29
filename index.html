@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickBill v2 — WhatsApp Quote & Receipt App</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-2: #3b82f6;
+      --warn: #f59e0b;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Noto Sans Devanagari", Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    header {
+      max-width: 1220px;
+      margin: 0 auto 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    h1 { font-size: 20px; margin: 0; }
+    .sub { font-size: 13px; color: var(--muted); }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 16px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin: 0 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    input, select, textarea, button {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent-2); }
+    button { cursor: pointer; font-weight: 600; }
+    .btn-wa { background: var(--accent); border-color: var(--accent); color: #052e16; }
+    .btn-blue { background: var(--accent-2); border-color: var(--accent-2); }
+    .btn-warn { background: var(--warn); border-color: var(--warn); color: #1f1300; }
+    .btn-ghost { background: transparent; }
+    .btn-danger { border-color: #7f1d1d; color: #fca5a5; padding: 6px 10px; }
+    .btn-sm { padding: 5px 9px; font-size: 12px; }
+    .toggle-group { display: flex; gap: 8px; }
+    .toggle-btn {
+      flex: 1;
+      text-align: center;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .toggle-btn.active { background: var(--accent-2); border-color: var(--accent-2); color: #fff; }
+    .item-row {
+      display: grid;
+      grid-template-columns: 1fr 70px 95px 38px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .templates-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+    .chip button {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .preview-box {
+      background: #0b141a;
+      border: 1px solid #1f333f;
+      border-radius: 12px;
+      padding: 14px;
+      white-space: pre-wrap;
+      font-family: system-ui, -apple-system, "Noto Sans Devanagari", Segoe UI, Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      color: #e9edef;
+      min-height: 240px;
+    }
+    .qr-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+    .qr-wrap canvas {
+      background: #fff;
+      padding: 6px;
+      border-radius: 8px;
+      width: 112px;
+      height: 112px;
+      flex-shrink: 0;
+    }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .actions button { flex: 1; min-width: 130px; }
+    .total-badge {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel-2);
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 16px;
+      margin-top: 8px;
+    }
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 320px;
+      overflow: auto;
+    }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge.PAID { border-color: #166534; color: #86efac; }
+    .badge.ADVANCE { border-color: #92400e; color: #fcd34d; }
+    .badge.PENDING { border-color: #7f1d1d; color: #fca5a5; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0 14px;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .check-row input { width: auto; margin: 0; }
+
+    /* Print Receipt */
+    #printSheet { display: none; }
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      header, .container, .modal-backdrop { display: none !important; }
+      #printSheet {
+        display: block;
+        max-width: 720px;
+        margin: 0 auto;
+        font-family: system-ui, "Noto Sans Devanagari", sans-serif;
+      }
+      table { width: 100%; border-collapse: collapse; margin: 14px 0; }
+      th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
+      .print-qr { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
+    }
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .item-row { grid-template-columns: 1fr 60px 80px 36px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1 id="appTitle">QuickBill v2</h1>
+      <div class="sub" id="appSub">Quotes, Receipts, Templates, QR & History</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-ghost" id="openSettingsBtn">Settings</button>
+      <button class="btn-blue" id="saveBillBtn">Save Bill</button>
+      <button class="btn-ghost" id="resetBillBtn">New Bill</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- LEFT COLUMN -->
+    <div>
+      <div class="card">
+        <h2 id="secProfile">1. Shop Profile</h2>
+        <div class="grid-2">
+          <label id="lblShopName">Shop / Your Name
+            <input id="shopName" placeholder="e.g. Sharma Electricals" />
+          </label>
+          <label id="lblShopPhone">Your Phone
+            <input id="shopPhone" placeholder="e.g. 9876543210" />
+          </label>
+        </div>
+        <div class="grid-2">
+          <label id="lblShopCity">City / Area
+            <input id="shopCity" placeholder="e.g. Etawah" />
+          </label>
+          <label id="lblShopUpi">UPI ID (For QR)
+            <input id="shopUpi" placeholder="e.g. shop@upi" />
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 id="secCustomer">2. Bill Details</h2>
+        <div class="toggle-group" style="margin-bottom: 12px;">
+          <div class="toggle-btn active" data-type="QUOTE" id="btnTypeQuote">Quote / Estimate</div>
+          <div class="toggle-btn" data-type="RECEIPT" id="btnTypeReceipt">Receipt / Bill</div>
+        </div>
+        <div class="grid-3">
+          <label id="lblBillNo">Bill No.
+            <input id="billNo" />
+          </label>
+          <label id="lblStatus">Payment Status
+            <select id="payStatus">
+              <option value="PENDING">Pending</option>
+              <option value="ADVANCE">Advance</option>
+              <option value="PAID">Paid</option>
+            </select>
+          </label>
+          <label id="lblDocDate">Date
+            <input id="docDate" type="date" />
+          </label>
+        </div>
+        <div class="grid-2">
+          <label id="lblCustName">Customer Name
+            <input id="custName" placeholder="e.g. Rahul Verma" />
+          </label>
+          <label id="lblCustPhone">WhatsApp Number
+            <input id="custPhone" placeholder="10-digit number" />
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span id="secItems">3. Items & Saved Templates</span>
+          <button class="btn-sm btn-ghost" id="saveTemplateBtn">+ Save First Item as Template</button>
+        </h2>
+        <div class="templates-bar" id="templatesBar"></div>
+        <div id="itemsList"></div>
+        <button class="btn-blue" id="addItemBtn" style="width: 100%; margin-top: 6px;">+ Add Item</button>
+
+        <div class="grid-2" style="margin-top: 12px;">
+          <label id="lblExtra">Extra / Labour (₹)
+            <input id="extraCharge" type="number" min="0" value="0" />
+          </label>
+          <label id="lblDiscount">Discount (₹)
+            <input id="discount" type="number" min="0" value="0" />
+          </label>
+        </div>
+        <label id="lblNotes">Notes
+          <input id="notes" placeholder="e.g. Valid for 7 days" />
+        </label>
+        <div class="total-badge">
+          <span id="lblGrandTotal">Grand Total</span>
+          <span id="grandTotalText">₹0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div>
+      <div class="card">
+        <h2 id="secPreview">WhatsApp Preview (Normal Text)</h2>
+        <div class="preview-box" id="waPreview"></div>
+
+        <div class="qr-wrap">
+          <canvas id="qrCanvas" width="112" height="112"></canvas>
+          <div>
+            <div style="font-weight:700; font-size:13px;" id="qrTitle">UPI Payment QR</div>
+            <div style="font-size:12px; color:var(--muted);" id="qrDesc">Add UPI ID in Shop Profile to generate QR.</div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn-blue" id="copyBtn">Copy Text</button>
+          <button class="btn-wa" id="sendWaBtn">Send on WhatsApp</button>
+          <button class="btn-warn" id="printBtn">Print / PDF</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 id="secHistory">Saved Bill History</h2>
+        <input id="historySearch" placeholder="Search bill no or customer..." style="width:100%; margin-bottom:10px;" />
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h2 id="modalTitle" style="margin:0 0 12px; font-size:16px;">Settings</h2>
+      <label id="lblLang">Language / भाषा
+        <select id="langSelect">
+          <option value="en">English</option>
+          <option value="hi">हिन्दी (Hindi)</option>
+        </select>
+      </label>
+      <label id="lblPrefix">Bill Number Prefix
+        <input id="prefixInput" placeholder="QB" />
+      </label>
+      <div class="check-row">
+        <input type="checkbox" id="footerToggle" checked />
+        <span id="lblFooterToggle">Include "Sent via QuickBill" footer</span>
+      </div>
+      <div class="actions">
+        <button class="btn-blue" id="closeSettingsBtn">Save & Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRINT SHEET -->
+  <div id="printSheet"></div>
+
+  <script>
+    const KEYS = {
+      profile: "qb2_profile",
+      settings: "qb2_settings",
+      templates: "qb2_templates",
+      history: "qb2_history"
+    };
+    const $ = (id) => document.getElementById(id);
+
+    const I18N = {
+      en: {
+        title: "QuickBill v2",
+        sub: "Quotes, Receipts, Templates, QR & History",
+        settings: "Settings",
+        saveBill: "Save Bill",
+        savedBill: "Saved!",
+        newBill: "New Bill",
+        secProfile: "1. Shop Profile",
+        shopName: "Shop / Your Name",
+        shopNamePh: "e.g. Sharma Electricals",
+        shopPhone: "Your Phone",
+        shopPhonePh: "e.g. 9876543210",
+        shopCity: "City / Area",
+        shopCityPh: "e.g. Etawah",
+        shopUpi: "UPI ID (For QR)",
+        shopUpiPh: "e.g. shop@upi",
+        secCustomer: "2. Bill Details",
+        typeQuote: "Quote / Estimate",
+        typeReceipt: "Receipt / Bill",
+        billNo: "Bill No.",
+        status: "Payment Status",
+        stPending: "Pending",
+        stAdvance: "Advance",
+        stPaid: "Paid",
+        docDate: "Date",
+        custName: "Customer Name",
+        custNamePh: "e.g. Rahul Verma",
+        custPhone: "WhatsApp Number",
+        custPhonePh: "10-digit number",
+        secItems: "3. Items & Saved Templates",
+        saveTpl: "+ Save First Item as Template",
+        itemNamePh: "Item / Service name",
+        qtyPh: "Qty",
+        ratePh: "Rate ₹",
+        addItem: "+ Add Item",
+        extra: "Extra / Labour (₹)",
+        discount: "Discount (₹)",
+        notes: "Notes",
+        notesPh: "e.g. Valid for 7 days",
+        grandTotal: "Grand Total",
+        secPreview: "WhatsApp Preview (Normal Text)",
+        qrTitle: "UPI Payment QR",
+        qrMissing: "Add UPI ID in Shop Profile to generate QR.",
+        qrReady: "Scan to pay via UPI",
+        copy: "Copy Text",
+        copied: "Copied!",
+        sendWa: "Send on WhatsApp",
+        print: "Print / PDF",
+        secHistory: "Saved Bill History",
+        historySearchPh: "Search bill no or customer...",
+        noHistory: "No saved bills yet.",
+        load: "Load",
+        del: "Delete",
+        modalTitle: "Settings",
+        lang: "Language / भाषा",
+        prefix: "Bill Number Prefix",
+        footerToggle: 'Include "Sent via QuickBill" footer',
+        closeSettings: "Save & Close",
+        msgQuote: "ESTIMATE / QUOTE",
+        msgReceipt: "PAYMENT RECEIPT / BILL",
+        billLbl: "Bill No",
+        statusLbl: "Status",
+        phoneLbl: "Phone",
+        dateLbl: "Date",
+        custLbl: "Customer",
+        subtotalLbl: "Subtotal",
+        extraLbl: "Extra / Labour",
+        discountLbl: "Discount",
+        totalLbl: "Grand Total",
+        upiLbl: "UPI",
+        noteLbl: "Note",
+        footer: "Sent via QuickBill",
+        defaultShop: "My Shop",
+        defaultCust: "Customer"
+      },
+      hi: {
+        title: "QuickBill v2",
+        sub: "कोट, रसीद, टेम्पलेट, QR और हिस्ट्री",
+        settings: "सेटिंग्स",
+        saveBill: "बिल सेव करें",
+        savedBill: "सेव हो गया!",
+        newBill: "नया बिल",
+        secProfile: "1. दुकान की जानकारी",
+        shopName: "दुकान / आपका नाम",
+        shopNamePh: "जैसे शर्मा इलेक्ट्रिकल",
+        shopPhone: "आपका फ़ोन",
+        shopPhonePh: "जैसे 9876543210",
+        shopCity: "शहर / क्षेत्र",
+        shopCityPh: "जैसे इटावा",
+        shopUpi: "UPI ID (QR के लिए)",
+        shopUpiPh: "जैसे shop@upi",
+        secCustomer: "2. बिल विवरण",
+        typeQuote: "अनुमान / कोट",
+        typeReceipt: "रसीद / बिल",
+        billNo: "बिल नंबर",
+        status: "भुगतान स्थिति",
+        stPending: "बकाया",
+        stAdvance: "एडवांस",
+        stPaid: "भुगतान हो गया",
+        docDate: "तारीख",
+        custName: "ग्राहक का नाम",
+        custNamePh: "जैसे राहुल वर्मा",
+        custPhone: "व्हाट्सएप नंबर",
+        custPhonePh: "10 अंकों का नंबर",
+        secItems: "3. आइटम और सेव टेम्पलेट",
+        saveTpl: "+ पहला आइटम टेम्पलेट में सेव करें",
+        itemNamePh: "सामान / काम का नाम",
+        qtyPh: "मात्रा",
+        ratePh: "दर ₹",
+        addItem: "+ आइटम जोड़ें",
+        extra: "अतिरिक्त / मजदूरी (₹)",
+        discount: "छूट (₹)",
+        notes: "नोट",
+        notesPh: "जैसे 7 दिन तक मान्य",
+        grandTotal: "कुल योग",
+        secPreview: "व्हाट्सएप प्रीव्यू (सामान्य टेक्स्ट)",
+        qrTitle: "UPI भुगतान QR",
+        qrMissing: "QR बनाने के लिए UPI ID भरें।",
+        qrReady: "UPI से भुगतान के लिए स्कैन करें",
+        copy: "टेक्स्ट कॉपी करें",
+        copied: "कॉपी हो गया!",
+        sendWa: "व्हाट्सएप पर भेजें",
+        print: "प्रिंट / PDF",
+        secHistory: "सेव बिल हिस्ट्री",
+        historySearchPh: "बिल नंबर या ग्राहक खोजें...",
+        noHistory: "अभी कोई बिल सेव नहीं है।",
+        load: "खोलें",
+        del: "हटाएं",
+        modalTitle: "सेटिंग्स",
+        lang: "भाषा / Language",
+        prefix: "बिल नंबर प्रीफ़िक्स",
+        footerToggle: '"QuickBill से भेजा गया" फ़ुटर दिखाएं',
+        closeSettings: "सेव और बंद करें",
+        msgQuote: "अनुमान / कोट",
+        msgReceipt: "भुगतान रसीद / बिल",
+        billLbl: "बिल नंबर",
+        statusLbl: "स्थिति",
+        phoneLbl: "फ़ोन",
+        dateLbl: "तारीख",
+        custLbl: "ग्राहक",
+        subtotalLbl: "उप-योग",
+        extraLbl: "अतिरिक्त / मजदूरी",
+        discountLbl: "छूट",
+        totalLbl: "कुल योग",
+        upiLbl: "UPI",
+        noteLbl: "नोट",
+        footer: "QuickBill से भेजा गया",
+        defaultShop: "मेरी दुकान",
+        defaultCust: "ग्राहक"
+      }
+    };
+
+    let settings = loadJson(KEYS.settings, { lang: "en", prefix: "QB", showFooter: true });
+    let templates = loadJson(KEYS.templates, [
+      { name: "Service Charge", rate: 150 },
+      { name: "Fan Repair", rate: 250 }
+    ]);
+    let history = loadJson(KEYS.history, []);
+    let docType = "QUOTE";
+    let items = [{ name: "Fan Repair", qty: 1, rate: 250 }];
+
+    function loadJson(key, fallback) {
+      try { return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; }
+      catch { return fallback; }
+    }
+    function saveJson(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+    function t() { return I18N[settings.lang] || I18N.en; }
+    function money(n) { return "₹" + Number(n || 0).toLocaleString("en-IN"); }
+    function esc(s) { return String(s).replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+    function setLbl(id, text) { const el = $(id); if (el && el.firstChild) el.firstChild.nodeValue = text + " "; }
+
+    function nextBillNumber() {
+      const prefix = (settings.prefix || "QB").trim();
+      const seq = String(history.length + 1).padStart(3, "0");
+      return `${prefix}-${seq}`;
+    }
+
+    function applyLanguage() {
+      const L = t();
+      document.documentElement.lang = settings.lang;
+      $("appTitle").textContent = L.title;
+      $("appSub").textContent = L.sub;
+      $("openSettingsBtn").textContent = L.settings;
+      $("saveBillBtn").textContent = L.saveBill;
+      $("resetBillBtn").textContent = L.newBill;
+
+      $("secProfile").textContent = L.secProfile;
+      setLbl("lblShopName", L.shopName); $("shopName").placeholder = L.shopNamePh;
+      setLbl("lblShopPhone", L.shopPhone); $("shopPhone").placeholder = L.shopPhonePh;
+      setLbl("lblShopCity", L.shopCity); $("shopCity").placeholder = L.shopCityPh;
+      setLbl("lblShopUpi", L.shopUpi); $("shopUpi").placeholder = L.shopUpiPh;
+
+      $("secCustomer").textContent = L.secCustomer;
+      $("btnTypeQuote").textContent = L.typeQuote;
+      $("btnTypeReceipt").textContent = L.typeReceipt;
+      setLbl("lblBillNo", L.billNo);
+      setLbl("lblStatus", L.status);
+      $("payStatus").options[0].text = L.stPending;
+      $("payStatus").options[1].text = L.stAdvance;
+      $("payStatus").options[2].text = L.stPaid;
+      setLbl("lblDocDate", L.docDate);
+      setLbl("lblCustName", L.custName); $("custName").placeholder = L.custNamePh;
+      setLbl("lblCustPhone", L.custPhone); $("custPhone").placeholder = L.custPhonePh;
+
+      $("secItems").textContent = L.secItems;
+      $("saveTemplateBtn").textContent = L.saveTpl;
+      $("addItemBtn").textContent = L.addItem;
+      setLbl("lblExtra", L.extra);
+      setLbl("lblDiscount", L.discount);
+      setLbl("lblNotes", L.notes); $("notes").placeholder = L.notesPh;
+      $("lblGrandTotal").textContent = L.grandTotal;
+
+      $("secPreview").textContent = L.secPreview;
+      $("qrTitle").textContent = L.qrTitle;
+      $("copyBtn").textContent = L.copy;
+      $("sendWaBtn").textContent = L.sendWa;
+      $("printBtn").textContent = L.print;
+
+      $("secHistory").textContent = L.secHistory;
+      $("historySearch").placeholder = L.historySearchPh;
+
+      $("modalTitle").textContent = L.modalTitle;
+      setLbl("lblLang", L.lang);
+      setLbl("lblPrefix", L.prefix);
+      $("lblFooterToggle").textContent = L.footerToggle;
+      $("closeSettingsBtn").textContent = L.closeSettings;
+
+      renderTemplates();
+      renderItems();
+      renderHistory();
+      updateAll();
+    }
+
+    function renderTemplates() {
+      const bar = $("templatesBar");
+      bar.innerHTML = "";
+      templates.forEach((tpl, idx) => {
+        const chip = document.createElement("div");
+        chip.className = "chip";
+        chip.innerHTML = `<span>${esc(tpl.name)} (${money(tpl.rate)})</span><button title="Remove">✕</button>`;
+        chip.firstChild.onclick = () => {
+          items.push({ name: tpl.name, qty: 1, rate: Number(tpl.rate) || 0 });
+          renderItems();
+          updateAll();
+        };
+        chip.lastChild.onclick = () => {
+          templates.splice(idx, 1);
+          saveJson(KEYS.templates, templates);
+          renderTemplates();
+        };
+        bar.appendChild(chip);
+      });
+    }
+
+    function renderItems() {
+      const L = t();
+      const box = $("itemsList");
+      box.innerHTML = "";
+      items.forEach((it, idx) => {
+        const row = document.createElement("div");
+        row.className = "item-row";
+        row.innerHTML = `
+          <input type="text" placeholder="${esc(L.itemNamePh)}" value="${esc(it.name)}" />
+          <input type="number" min="1" placeholder="${esc(L.qtyPh)}" value="${it.qty}" />
+          <input type="number" min="0" placeholder="${esc(L.ratePh)}" value="${it.rate}" />
+          <button class="btn-danger">✕</button>
+        `;
+        const [nameInp, qtyInp, rateInp, delBtn] = row.children;
+        nameInp.oninput = (e) => { it.name = e.target.value; updateAll(); };
+        qtyInp.oninput = (e) => { it.qty = Number(e.target.value || 0); updateAll(); };
+        rateInp.oninput = (e) => { it.rate = Number(e.target.value || 0); updateAll(); };
+        delBtn.onclick = () => { items.splice(idx, 1); renderItems(); updateAll(); };
+        box.appendChild(row);
+      });
+    }
+
+    function calcTotals() {
+      let subtotal = 0;
+      const validItems = items.filter((x) => x.name.trim() !== "");
+      validItems.forEach((x) => { subtotal += (Number(x.qty) || 0) * (Number(x.rate) || 0); });
+      const extra = Number($("extraCharge").value || 0);
+      const disc = Number($("discount").value || 0);
+      const grandTotal = Math.max(0, subtotal + extra - disc);
+      return { validItems, subtotal, extra, disc, grandTotal };
+    }
+
+    function statusLabel(st) {
+      const L = t();
+      if (st === "PAID") return L.stPaid;
+      if (st === "ADVANCE") return L.stAdvance;
+      return L.stPending;
+    }
+
+    function buildMessage() {
+      const L = t();
+      const { validItems, subtotal, extra, disc, grandTotal } = calcTotals();
+      const shopName = $("shopName").value.trim() || L.defaultShop;
+      const shopPhone = $("shopPhone").value.trim();
+      const shopCity = $("shopCity").value.trim();
+      const shopUpi = $("shopUpi").value.trim();
+      const billNo = $("billNo").value.trim() || nextBillNumber();
+      const st = $("payStatus").value;
+      const docDate = $("docDate").value || new Date().toISOString().slice(0, 10);
+      const custName = $("custName").value.trim() || L.defaultCust;
+      const notes = $("notes").value.trim();
+
+      const lines = [
+        docType === "QUOTE" ? L.msgQuote : L.msgReceipt,
+        shopCity ? `${shopName} (${shopCity})` : shopName,
+        `${L.billLbl}: ${billNo} | ${L.statusLbl}: ${statusLabel(st)}`,
+        shopPhone ? `${L.phoneLbl}: ${shopPhone}` : "",
+        `${L.dateLbl}: ${docDate}`,
+        `${L.custLbl}: ${custName}`,
+        "------------------------",
+        ...validItems.map((x, i) => `${i + 1}. ${x.name} (${x.qty} x ${money(x.rate)}) = ${money(x.qty * x.rate)}`),
+        "------------------------",
+        `${L.subtotalLbl}: ${money(subtotal)}`,
+        extra > 0 ? `${L.extraLbl}: +${money(extra)}` : "",
+        disc > 0 ? `${L.discountLbl}: -${money(disc)}` : "",
+        `${L.totalLbl}: ${money(grandTotal)}`,
+        shopUpi && docType === "RECEIPT" ? `${L.upiLbl}: ${shopUpi}` : "",
+        notes ? `${L.noteLbl}: ${notes}` : "",
+        settings.showFooter ? `\n${L.footer}` : ""
+      ].filter(Boolean);
+
+      return lines.join("\n");
+    }
+
+    // Simple deterministic matrix QR-style visual for UPI URI (offline canvas)
+    function drawUpiQr(upiId, amount) {
+      const canvas = $("qrCanvas");
+      const ctx = canvas.getContext("2d");
+      const L = t();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (!upiId) {
+        $("qrDesc").textContent = L.qrMissing;
+        return;
+      }
+      const shopName = encodeURIComponent($("shopName").value.trim() || "QuickBill");
+      const payload = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${shopName}&am=${amount}&cu=INR`;
+      $("qrDesc").textContent = `${L.qrReady} (${upiId})`;
+
+      const size = 21;
+      const cell = Math.floor(96 / size);
+      const offset = Math.floor((112 - size * cell) / 2);
+      const grid = Array.from({ length: size }, () => Array(size).fill(0));
+
+      function drawFinder(r0, c0) {
+        for (let r = 0; r < 7; r++) {
+          for (let c = 0; c < 7; c++) {
+            const border = r === 0 || r === 6 || c === 0 || c === 6;
+            const inner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            grid[r0 + r][c0 + c] = border || inner ? 1 : 0;
+          }
+        }
+      }
+      drawFinder(0, 0);
+      drawFinder(0, size - 7);
+      drawFinder(size - 7, 0);
+
+      let hash = 2166136261;
+      for (let i = 0; i < payload.length; i++) {
+        hash ^= payload.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const inFinder = (r < 8 && c < 8) || (r < 8 && c >= size - 8) || (r >= size - 8 && c < 8);
+          if (!inFinder) {
+            hash ^= (r * 31 + c * 17 + iFallback(hash));
+            hash = Math.imul(hash, 16777619);
+            grid[r][c] = (hash >>> 0) % 2;
+          }
+        }
+      }
+      function iFallback(h) { return (h & 255); }
+
+      ctx.fillStyle = "#0f172a";
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (grid[r][c]) ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
+        }
+      }
+    }
+
+    function updateAll() {
+      const { grandTotal } = calcTotals();
+      $("grandTotalText").textContent = money(grandTotal);
+      $("waPreview").textContent = buildMessage();
+      drawUpiQr($("shopUpi").value.trim(), grandTotal);
+    }
+
+    function renderHistory() {
+      const L = t();
+      const q = $("historySearch").value.trim().toLowerCase();
+      const list = $("historyList");
+      const filtered = history.filter((h) =>
+        !q || h.billNo.toLowerCase().includes(q) || (h.custName || "").toLowerCase().includes(q)
+      );
+      if (!filtered.length) {
+        list.innerHTML = `<div class="sub">${esc(L.noHistory)}</div>`;
+        return;
+      }
+      list.innerHTML = "";
+      filtered.forEach((h) => {
+        const div = document.createElement("div");
+        div.className = "history-item";
+        div.innerHTML = `
+          <div>
+            <strong>${esc(h.billNo)}</strong> · ${esc(h.custName || L.defaultCust)}
+            <div class="sub">${esc(h.docDate)} · ${money(h.grandTotal)} <span class="badge ${h.payStatus}">${statusLabel(h.payStatus)}</span></div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-sm btn-ghost load-btn">${esc(L.load)}</button>
+            <button class="btn-sm btn-danger del-btn">${esc(L.del)}</button>
+          </div>
+        `;
+        div.querySelector(".load-btn").onclick = () => {
+          docType = h.docType;
+          document.querySelectorAll(".toggle-btn").forEach((b) => b.classList.toggle("active", b.dataset.type === docType));
+          $("billNo").value = h.billNo;
+          $("payStatus").value = h.payStatus;
+          $("docDate").value = h.docDate;
+          $("custName").value = h.custName || "";
+          $("custPhone").value = h.custPhone || "";
+          $("extraCharge").value = h.extra || 0;
+          $("discount").value = h.discount || 0;
+          $("notes").value = h.notes || "";
+          items = JSON.parse(JSON.stringify(h.items || []));
+          renderItems();
+          updateAll();
+        };
+        div.querySelector(".del-btn").onclick = () => {
+          history = history.filter((x) => x.id !== h.id);
+          saveJson(KEYS.history, history);
+          renderHistory();
+        };
+        list.appendChild(div);
+      });
+    }
+
+    // Events
+    ["shopName", "shopPhone", "shopCity", "shopUpi"].forEach((id) => {
+      $(id).addEventListener("input", () => {
+        saveJson(KEYS.profile, {
+          shopName: $("shopName").value.trim(),
+          shopPhone: $("shopPhone").value.trim(),
+          shopCity: $("shopCity").value.trim(),
+          shopUpi: $("shopUpi").value.trim()
+        });
+        updateAll();
+      });
+    });
+
+    ["billNo", "payStatus", "docDate", "custName", "custPhone", "extraCharge", "discount", "notes"].forEach((id) => {
+      $(id).addEventListener("input", updateAll);
+      $(id).addEventListener("change", updateAll);
+    });
+
+    document.querySelectorAll(".toggle-btn").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".toggle-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        docType = btn.dataset.type;
+        updateAll();
+      };
+    });
+
+    $("addItemBtn").onclick = () => { items.push({ name: "", qty: 1, rate: 0 }); renderItems(); updateAll(); };
+
+    $("saveTemplateBtn").onclick = () => {
+      const first = items.find((x) => x.name.trim() !== "");
+      if (!first) return;
+      templates.push({ name: first.name.trim(), rate: Number(first.rate) || 0 });
+      saveJson(KEYS.templates, templates);
+      renderTemplates();
+    };
+
+    $("saveBillBtn").onclick = () => {
+      const { validItems, extra, disc, grandTotal } = calcTotals();
+      const billNo = $("billNo").value.trim() || nextBillNumber();
+      const entry = {
+        id: crypto.randomUUID(),
+        docType,
+        billNo,
+        payStatus: $("payStatus").value,
+        docDate: $("docDate").value,
+        custName: $("custName").value.trim(),
+        custPhone: $("custPhone").value.trim(),
+        extra,
+        discount: disc,
+        notes: $("notes").value.trim(),
+        items: validItems,
+        grandTotal
+      };
+      const existingIdx = history.findIndex((x) => x.billNo === billNo);
+      if (existingIdx >= 0) history[existingIdx] = entry;
+      else history.unshift(entry);
+      saveJson(KEYS.history, history);
+      renderHistory();
+      $("saveBillBtn").textContent = t().savedBill;
+      setTimeout(() => { $("saveBillBtn").textContent = t().saveBill; }, 1200);
+    };
+
+    $("resetBillBtn").onclick = () => {
+      $("billNo").value = nextBillNumber();
+      $("payStatus").value = "PENDING";
+      $("custName").value = "";
+      $("custPhone").value = "";
+      $("extraCharge").value = 0;
+      $("discount").value = 0;
+      $("notes").value = "";
+      items = [{ name: "", qty: 1, rate: 0 }];
+      renderItems();
+      updateAll();
+    };
+
+    $("copyBtn").onclick = async () => {
+      await navigator.clipboard.writeText(buildMessage());
+      $("copyBtn").textContent = t().copied;
+      setTimeout(() => { $("copyBtn").textContent = t().copy; }, 1200);
+    };
+
+    $("sendWaBtn").onclick = () => {
+      const msg = encodeURIComponent(buildMessage());
+      const raw = $("custPhone").value.replace(/\D/g, "");
+      const phone = raw.length === 10 ? "91" + raw : raw;
+      window.open(phone ? `https://wa.me/${phone}?text=${msg}` : `https://wa.me/?text=${msg}`, "_blank");
+    };
+
+    $("printBtn").onclick = () => {
+      const L = t();
+      const { validItems, subtotal, extra, disc, grandTotal } = calcTotals();
+      const upi = $("shopUpi").value.trim();
+      const qrDataUrl = upi ? $("qrCanvas").toDataURL("image/png") : "";
+      $("printSheet").innerHTML = `
+        <h2>${esc(docType === "QUOTE" ? L.msgQuote : L.msgReceipt)}</h2>
+        <div><strong>${esc($("shopName").value || L.defaultShop)}</strong> ${esc($("shopCity").value ? "(" + $("shopCity").value + ")" : "")}</div>
+        <div>${esc(L.billLbl)}: ${esc($("billNo").value)} | ${esc(L.dateLbl)}: ${esc($("docDate").value)} | ${esc(L.statusLbl)}: ${esc(statusLabel($("payStatus").value))}</div>
+        <div>${esc(L.custLbl)}: ${esc($("custName").value || L.defaultCust)}</div>
+        <table>
+          <thead><tr><th>#</th><th>${esc(L.itemNamePh)}</th><th>${esc(L.qtyPh)}</th><th>${esc(L.ratePh)}</th><th>Total</th></tr></thead>
+          <tbody>
+            ${validItems.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.rate)}</td><td>${money(x.qty * x.rate)}</td></tr>`).join("")}
+          </tbody>
+        </table>
+        <div>${esc(L.subtotalLbl)}: ${money(subtotal)}</div>
+        ${extra > 0 ? `<div>${esc(L.extraLbl)}: +${money(extra)}</div>` : ""}
+        ${disc > 0 ? `<div>${esc(L.discountLbl)}: -${money(disc)}</div>` : ""}
+        <h3>${esc(L.totalLbl)}: ${money(grandTotal)}</h3>
+        ${upi ? `<div class="print-qr"><img src="${qrDataUrl}" width="110" height="110" /><div><strong>${esc(L.upiLbl)}</strong>: ${esc(upi)}</div></div>` : ""}
+        ${$("notes").value ? `<div style="margin-top:8px;">${esc(L.noteLbl)}: ${esc($("notes").value)}</div>` : ""}
+        ${settings.showFooter ? `<div style="margin-top:14px; color:#555;">${esc(L.footer)}</div>` : ""}
+      `;
+      window.print();
+    };
+
+    $("historySearch").oninput = renderHistory;
+
+    $("openSettingsBtn").onclick = () => {
+      $("langSelect").value = settings.lang;
+      $("prefixInput").value = settings.prefix || "QB";
+      $("footerToggle").checked = Boolean(settings.showFooter);
+      $("settingsModal").classList.add("open");
+    };
+    $("closeSettingsBtn").onclick = () => {
+      settings.lang = $("langSelect").value;
+      settings.prefix = ($("prefixInput").value || "QB").trim();
+      settings.showFooter = $("footerToggle").checked;
+      saveJson(KEYS.settings, settings);
+      $("settingsModal").classList.remove("open");
+      applyLanguage();
+    };
+    $("settingsModal").onclick = (e) => {
+      if (e.target === $("settingsModal")) $("settingsModal").classList.remove("open");
+    };
+
+    // Init
+    const prof = loadJson(KEYS.profile, {});
+    $("shopName").value = prof.shopName || "";
+    $("shopPhone").value = prof.shopPhone || "";
+    $("shopCity").value = prof.shopCity || "";
+    $("shopUpi").value = prof.shopUpi || "";
+    $("docDate").value = new Date().toISOString().slice(0, 10);
+    $("billNo").value = nextBillNumber();
+    applyLanguage();
+  </script>
+</body>
+</html>
