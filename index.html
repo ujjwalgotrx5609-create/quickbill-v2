@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QuickBill v2 — WhatsApp Quote & Receipt App</title>
+  <title>QuickBill v2.1 — WhatsApp Quote & Receipt App</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -59,6 +59,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
@@ -216,7 +218,7 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -231,6 +233,7 @@
       color: var(--text);
     }
     .check-row input { width: auto; margin: 0; }
+    .status-note { font-size: 12px; color: #86efac; min-height: 18px; margin-top: 8px; }
 
     /* Print Receipt */
     #printSheet { display: none; }
@@ -257,8 +260,8 @@
 <body>
   <header>
     <div>
-      <h1 id="appTitle">QuickBill v2</h1>
-      <div class="sub" id="appSub">Quotes, Receipts, Templates, QR & History</div>
+      <h1 id="appTitle">QuickBill v2.1</h1>
+      <div class="sub" id="appSub">Quotes, Receipts, Templates, QR, History & Backup</div>
     </div>
     <div class="header-actions">
       <button class="btn-ghost" id="openSettingsBtn">Settings</button>
@@ -370,7 +373,10 @@
       </div>
 
       <div class="card">
-        <h2 id="secHistory">Saved Bill History</h2>
+        <h2>
+          <span id="secHistory">Saved Bill History</span>
+          <button class="btn-sm btn-ghost" id="exportCsvBtn">Export CSV</button>
+        </h2>
         <input id="historySearch" placeholder="Search bill no or customer..." style="width:100%; margin-bottom:10px;" />
         <div class="history-list" id="historyList"></div>
       </div>
@@ -380,7 +386,7 @@
   <!-- SETTINGS MODAL -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal">
-      <h2 id="modalTitle" style="margin:0 0 12px; font-size:16px;">Settings</h2>
+      <h2 id="modalTitle" style="margin:0 0 12px; font-size:16px;">Settings & Backup</h2>
       <label id="lblLang">Language / भाषा
         <select id="langSelect">
           <option value="en">English</option>
@@ -394,6 +400,17 @@
         <input type="checkbox" id="footerToggle" checked />
         <span id="lblFooterToggle">Include "Sent via QuickBill" footer</span>
       </div>
+
+      <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:8px;">
+        <div style="font-size:12px; color:var(--muted); margin-bottom:8px;" id="lblBackupSec">Data Backup & Restore (JSON)</div>
+        <div class="actions" style="margin-top:0;">
+          <button class="btn-ghost" id="exportJsonBtn">Export Backup</button>
+          <button class="btn-ghost" id="importJsonBtn">Import Backup</button>
+          <input type="file" id="importFileInput" accept="application/json,.json" hidden />
+        </div>
+        <div class="status-note" id="backupStatus"></div>
+      </div>
+
       <div class="actions">
         <button class="btn-blue" id="closeSettingsBtn">Save & Close</button>
       </div>
@@ -414,8 +431,8 @@
 
     const I18N = {
       en: {
-        title: "QuickBill v2",
-        sub: "Quotes, Receipts, Templates, QR & History",
+        title: "QuickBill v2.1",
+        sub: "Quotes, Receipts, Templates, QR, History & Backup",
         settings: "Settings",
         saveBill: "Save Bill",
         savedBill: "Saved!",
@@ -462,14 +479,22 @@
         sendWa: "Send on WhatsApp",
         print: "Print / PDF",
         secHistory: "Saved Bill History",
+        exportCsv: "Export CSV",
         historySearchPh: "Search bill no or customer...",
         noHistory: "No saved bills yet.",
         load: "Load",
         del: "Delete",
-        modalTitle: "Settings",
+        modalTitle: "Settings & Backup",
         lang: "Language / भाषा",
         prefix: "Bill Number Prefix",
         footerToggle: 'Include "Sent via QuickBill" footer',
+        backupSec: "Data Backup & Restore (JSON)",
+        exportJson: "Export Backup",
+        importJson: "Import Backup",
+        backupExported: "Backup JSON downloaded.",
+        backupRestored: "Backup restored successfully.",
+        backupInvalid: "Invalid backup file.",
+        csvEmpty: "No bills to export.",
         closeSettings: "Save & Close",
         msgQuote: "ESTIMATE / QUOTE",
         msgReceipt: "PAYMENT RECEIPT / BILL",
@@ -489,8 +514,8 @@
         defaultCust: "Customer"
       },
       hi: {
-        title: "QuickBill v2",
-        sub: "कोट, रसीद, टेम्पलेट, QR और हिस्ट्री",
+        title: "QuickBill v2.1",
+        sub: "कोट, रसीद, टेम्पलेट, QR, हिस्ट्री और बैकअप",
         settings: "सेटिंग्स",
         saveBill: "बिल सेव करें",
         savedBill: "सेव हो गया!",
@@ -537,14 +562,22 @@
         sendWa: "व्हाट्सएप पर भेजें",
         print: "प्रिंट / PDF",
         secHistory: "सेव बिल हिस्ट्री",
+        exportCsv: "CSV डाउनलोड",
         historySearchPh: "बिल नंबर या ग्राहक खोजें...",
         noHistory: "अभी कोई बिल सेव नहीं है।",
         load: "खोलें",
         del: "हटाएं",
-        modalTitle: "सेटिंग्स",
+        modalTitle: "सेटिंग्स और बैकअप",
         lang: "भाषा / Language",
         prefix: "बिल नंबर प्रीफ़िक्स",
         footerToggle: '"QuickBill से भेजा गया" फ़ुटर दिखाएं',
+        backupSec: "डेटा बैकअप और रिस्टोर (JSON)",
+        exportJson: "बैकअप डाउनलोड",
+        importJson: "बैकअप अपलोड",
+        backupExported: "बैकअप JSON डाउनलोड हो गया।",
+        backupRestored: "बैकअप सफलतापूर्वक रिस्टोर हो गया।",
+        backupInvalid: "अमान्य बैकअप फ़ाइल।",
+        csvEmpty: "एक्सपोर्ट करने के लिए कोई बिल नहीं है।",
         closeSettings: "सेव और बंद करें",
         msgQuote: "अनुमान / कोट",
         msgReceipt: "भुगतान रसीद / बिल",
@@ -632,12 +665,16 @@
       $("printBtn").textContent = L.print;
 
       $("secHistory").textContent = L.secHistory;
+      $("exportCsvBtn").textContent = L.exportCsv;
       $("historySearch").placeholder = L.historySearchPh;
 
       $("modalTitle").textContent = L.modalTitle;
       setLbl("lblLang", L.lang);
       setLbl("lblPrefix", L.prefix);
       $("lblFooterToggle").textContent = L.footerToggle;
+      $("lblBackupSec").textContent = L.backupSec;
+      $("exportJsonBtn").textContent = L.exportJson;
+      $("importJsonBtn").textContent = L.importJson;
       $("closeSettingsBtn").textContent = L.closeSettings;
 
       renderTemplates();
@@ -741,7 +778,6 @@
       return lines.join("\n");
     }
 
-    // Simple deterministic matrix QR-style visual for UPI URI (offline canvas)
     function drawUpiQr(upiId, amount) {
       const canvas = $("qrCanvas");
       const ctx = canvas.getContext("2d");
@@ -784,13 +820,12 @@
         for (let c = 0; c < size; c++) {
           const inFinder = (r < 8 && c < 8) || (r < 8 && c >= size - 8) || (r >= size - 8 && c < 8);
           if (!inFinder) {
-            hash ^= (r * 31 + c * 17 + iFallback(hash));
+            hash ^= (r * 31 + c * 17 + (hash & 255));
             hash = Math.imul(hash, 16777619);
             grid[r][c] = (hash >>> 0) % 2;
           }
         }
       }
-      function iFallback(h) { return (h & 255); }
 
       ctx.fillStyle = "#0f172a";
       for (let r = 0; r < size; r++) {
@@ -854,6 +889,21 @@
         };
         list.appendChild(div);
       });
+    }
+
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function csvCell(v) {
+      const s = String(v ?? "").replace(/"/g, '""');
+      return `"${s}"`;
     }
 
     // Events
@@ -972,9 +1022,79 @@
       window.print();
     };
 
+    $("exportCsvBtn").onclick = () => {
+      if (!history.length) {
+        alert(t().csvEmpty);
+        return;
+      }
+      const headers = ["Bill No", "Type", "Status", "Date", "Customer", "Phone", "Extra", "Discount", "Grand Total", "Notes"];
+      const rows = history.map((h) => [
+        csvCell(h.billNo),
+        csvCell(h.docType),
+        csvCell(h.payStatus),
+        csvCell(h.docDate),
+        csvCell(h.custName || ""),
+        csvCell(h.custPhone || ""),
+        csvCell(h.extra || 0),
+        csvCell(h.discount || 0),
+        csvCell(h.grandTotal || 0),
+        csvCell(h.notes || "")
+      ].join(","));
+      const csv = "\uFEFF" + [headers.map(csvCell).join(","), ...rows].join("\n");
+      downloadFile(csv, `quickbill-history-${new Date().toISOString().slice(0, 10)}.csv`, "text/csv;charset=utf-8;");
+    };
+
+    $("exportJsonBtn").onclick = () => {
+      const payload = {
+        app: "QuickBill",
+        version: "2.1",
+        exportedAt: new Date().toISOString(),
+        profile: loadJson(KEYS.profile, {}),
+        settings,
+        templates,
+        history
+      };
+      downloadFile(JSON.stringify(payload, null, 2), `quickbill-backup-${new Date().toISOString().slice(0, 10)}.json`, "application/json");
+      $("backupStatus").textContent = t().backupExported;
+    };
+
+    $("importJsonBtn").onclick = () => $("importFileInput").click();
+    $("importFileInput").onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (!data || !Array.isArray(data.history)) throw new Error("Invalid");
+        if (data.profile && typeof data.profile === "object") {
+          saveJson(KEYS.profile, data.profile);
+          $("shopName").value = data.profile.shopName || "";
+          $("shopPhone").value = data.profile.shopPhone || "";
+          $("shopCity").value = data.profile.shopCity || "";
+          $("shopUpi").value = data.profile.shopUpi || "";
+        }
+        if (data.settings && typeof data.settings === "object") {
+          settings = { ...settings, ...data.settings };
+          saveJson(KEYS.settings, settings);
+        }
+        if (Array.isArray(data.templates)) {
+          templates = data.templates;
+          saveJson(KEYS.templates, templates);
+        }
+        history = data.history;
+        saveJson(KEYS.history, history);
+        applyLanguage();
+        $("backupStatus").textContent = t().backupRestored;
+      } catch {
+        $("backupStatus").textContent = t().backupInvalid;
+      } finally {
+        e.target.value = "";
+      }
+    };
+
     $("historySearch").oninput = renderHistory;
 
     $("openSettingsBtn").onclick = () => {
+      $("backupStatus").textContent = "";
       $("langSelect").value = settings.lang;
       $("prefixInput").value = settings.prefix || "QB";
       $("footerToggle").checked = Boolean(settings.showFooter);
